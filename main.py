@@ -26,6 +26,10 @@ def main() -> int:
         print("entry is %d chars, gate is 1-199" % len(text), file=sys.stderr)
         return 1
 
+    if "\r" in text:
+        print("entry contains CR line endings", file=sys.stderr)
+        return 1
+
     output = "/output/entry.txt"
     try:
         os.makedirs(os.path.dirname(output), exist_ok=True)
@@ -38,6 +42,11 @@ def main() -> int:
         with open(output, "w", encoding="utf-8") as f:
             f.write(text)
         print("wrote %s (local fallback)" % output, file=sys.stderr)
+
+    with open(output, "r", encoding="utf-8") as f:
+        if f.read() != text:
+            print("output does not match entry.txt", file=sys.stderr)
+            return 1
 
     print(text)
     return 0
